@@ -1,97 +1,87 @@
-const Patient = require("../models/patientModel")
+const Patient = require("../models/patientModel");
+const catchAsync = require("../utils/catchAsync");
+const AppError = require("../utils/appError")
 
-exports.createPatient = async (req, res) => {
-    try {
-        const patient = await Patient.create(req.body);
-        res.status(201).json({
-            status: 'success',
-            data: {
-                patient
-            }
-        })
-    }
-    catch (error) {
-        res.status(400).json({
-            status: 'fail',
-            message: error
-        });
-    }
+exports.createPatient = catchAsync(async (req, res, next) => {
 
-}
+    const patient = await Patient.create(req.body);
+
+    res.status(201).json({
+        status: 'success',
+        data: {
+            patient
+        }
+    })
 
 
-exports.deletPatient = async (req, res) => {
-    try {
-        await Patient.findByIdAndDelete(req.params.id);
-        res.status(200).json({
-            status: 'success',
-            data: null
-        })
-    }
-    catch (error) {
-        res.status(404).json({
-            status: 'fail',
-            message: error
-        });
+})
+
+
+exports.deletPatient = catchAsync(async (req, res, next) => {
+
+    const patient = await Patient.findByIdAndDelete(req.params.id);
+
+    if (!patient) {
+        return next(new AppError('No patient found with that ID', 404))
     }
 
-}
-exports.updatePatient = async (req, res) => {
-    try {
-        const patient = await Patient.findByIdAndUpdate(req.params.id, req.body, {
-            new: true,
-            runValidators: true
-        });
-        res.status(200).json({
-            status: 'success',
-            data: {
-                patient
-            }
-        })
-    }
-    catch (error) {
-        res.status(404).json({
-            status: 'fail',
-            message: error
-        });
+    res.status(200).json({
+        status: 'success',
+        data: null
+    })
+
+})
+
+
+exports.updatePatient = catchAsync(async (req, res, next) => {
+
+    const patient = await Patient.findByIdAndUpdate(req.params.id, req.body, {
+        new: true,
+        runValidators: true
+    });
+
+    if (!patient) {
+        return next(new AppError('No patient found with that ID', 404))
     }
 
-}
-exports.getAllPatients = async (req, res) => {
-    try {
-        const patient = await Patient.find();
-        res.status(200).json({
-            status: 'success',
-            length: patient.length,
-            data: {
-                patient
-            }
-        })
-    }
-    catch (error) {
-        res.status(500).json({
-            status: 'fail',
-            message: error
-        });
+    res.status(200).json({
+        status: 'success',
+        data: {
+            patient
+        }
+    })
+
+})
+
+
+exports.getAllPatients = catchAsync(async (req, res, next) => {
+
+    const patient = await Patient.find();
+
+    res.status(200).json({
+        status: 'success',
+        length: patient.length,
+        data: {
+            patient
+        }
+    })
+
+})
+
+
+exports.getPatientById = catchAsync(async (req, res, next) => {
+
+    const patient = await Patient.findById(req.params.id);
+
+    if (!patient) {
+        return next(new AppError('No patient found with that ID', 404))
     }
 
-}
+    res.status(200).json({
+        status: 'success',
+        data: {
+            patient
+        }
+    })
 
-exports.getPatientById = async (req, res) => {
-    try {
-        const patient = await Patient.findById(req.params.id);
-        res.status(200).json({
-            status: 'success',
-            data: {
-                patient
-            }
-        })
-    }
-    catch (error) {
-        res.status(500).json({
-            status: 'fail',
-            message: error
-        });
-    }
-
-}
+})
