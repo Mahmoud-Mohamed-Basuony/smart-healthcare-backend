@@ -1,5 +1,5 @@
 $kind: http-request
-url: 127.0.0.1:5000/api/v1/patients
+url: "{{URL}}patients/signup"
 method: POST
 body:
   type: json
@@ -7,7 +7,7 @@ body:
 
     \  \"name\": \"Youssef Khaled Omar\",\r
 
-    \  \"email\": \"youssef.khaled@example.com\",\r
+    \  \"email\": \"youssef.khaled@example1.com\",\r
 
     \  \"password\": \"Password123\",\r
 
@@ -21,7 +21,11 @@ body:
 
     \  \"allergies\": [\"Sulfa drugs\"],\r
 
-    \  \"chronicDiseases\": [\"Asthma\"]\r
+    \  \"chronicDiseases\": [\"Asthma\"],\r
+
+    \  \"passwordConfirm\": \"Password123\"\r
+
+    \  \r
 
     }"
 settings: {}

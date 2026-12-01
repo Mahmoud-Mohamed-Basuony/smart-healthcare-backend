@@ -1,5 +1,7 @@
 $kind: http-request
-url: 127.0.0.1:5000/api/v1/patients
+url: "{{URL}}patients"
 method: GET
-settings: {}
+headers:
+  Authorization: "{{bearer_token_0vb2}}"
+settings: { disabledSystemHeaders: [] }
 order: 2000

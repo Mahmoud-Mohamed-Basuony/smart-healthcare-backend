@@ -1,17 +1,35 @@
 const express = require("express")
 const patientController = require("../controllers/patientController");
+const authController = require("../controllers/authController")
+const Patient = require("../models/patientModel")
 
 const router = express.Router()
 
+router.post("/signup", authController.signup)
+router.post('/login', authController.login(Patient));
+router.patch("/updatePassword", authController.protect, authController.updatePassword)
+
+
+
+router
+  .route("/me")
+  .get(authController.protect, authController.authorization1("patient"), patientController.getMe)
+  .patch(authController.protect, authController.authorization1("patient"), patientController.updateMe)
+  .delete(authController.protect, authController.authorization1("patient"), patientController.deletMe);
+
 router
     .route("/")
-    .get(patientController.getAllPatients)
-    .post(patientController.createPatient)
+    .get(authController.protect, authController.authorization1("admin"), patientController.getAllPatients)
+   
+
+    router
+    .route("/active/:id").patch(authController.protect, authController.authorization1("admin"), patientController.active)
+
 
 router
     .route("/:id")
-    .get(patientController.getPatientById)
-    .patch(patientController.updatePatient)
-    .delete(patientController.deletPatient)
+    .get(authController.protect, authController.authorization1("doctor", "admin"), patientController.getPatientById)
+    .delete(authController.protect, authController.authorization1("admin"), patientController.deletPatient)
+    .patch(authController.protect, authController.authorization1("admin"), patientController.updatePatient)
 
-module.exports = router
+module.exports = router 

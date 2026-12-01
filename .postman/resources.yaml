@@ -3,6 +3,7 @@ workspace:
   id: a13ef84d-549a-4cbb-8ee5-03ef191d4ddf
 
 # Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
 cloudResources:
   collections:
     ../postman/collections/Smart-HealthCare: 47502193-edb3253c-c8b6-4361-bfd9-5ea488279151
