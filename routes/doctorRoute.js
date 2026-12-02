@@ -30,7 +30,12 @@ router.get(
 
 router
     .route("/active/:id").patch(authController.protect, authController.authorization1("admin"), doctorController.active)
-
+router.patch(
+    '/:id/approval-status',
+    authController.protect,
+    authController.authorization1('admin'),
+    doctorController.updateDoctorApprovalStatus
+);
 
 
 router

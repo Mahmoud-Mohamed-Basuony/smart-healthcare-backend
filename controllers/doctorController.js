@@ -153,32 +153,64 @@ exports.updateDoctor = catchAsync(async (req, res, next) => {
 
 })
 
+exports.updateDoctorApprovalStatus = catchAsync(async (req, res, next) => {
+    const { approvalStatus } = req.body;
+    const allowedStatuses = ['pending', 'approved', 'rejected'];
+
+    if (!approvalStatus || !allowedStatuses.includes(approvalStatus)) {
+        return next(
+            new AppError('Please provide a valid approvalStatus: pending, approved, or rejected', 400)
+        );
+    }
+
+    const doctor = await Doctor.findByIdAndUpdate(
+        req.params.id,
+        { approvalStatus },
+        {
+            new: true,
+            runValidators: true,
+            includeActive: true,
+        }
+    );
+
+    if (!doctor) {
+        return next(new AppError('No doctor found with that ID', 404));
+    }
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            doctor,
+        },
+    });
+});
+
 
 exports.getAllDoctor = catchAsync(async (req, res, next) => {
-  let baseQuery;
+    let baseQuery;
 
-  if (req.user && req.user.role === 'admin') {
-    baseQuery = Doctor.find().setOptions({ includeActive: true }).select('+isActive');
-  } else {
-    baseQuery = Doctor.find({ approvalStatus: 'approved' });
-  }
+    if (req.user && req.user.role === 'admin') {
+        baseQuery = Doctor.find().setOptions({ includeActive: true }).select('+isActive');
+    } else {
+        baseQuery = Doctor.find({ approvalStatus: 'approved' });
+    }
 
-  const features = new APIFeatures(baseQuery, req.query)
-    .filter()
-    .search()
-    .sort()
-    .limitFields()
-    .paginate();
+    const features = new APIFeatures(baseQuery, req.query)
+        .filter()
+        .search()
+        .sort()
+        .limitFields()
+        .paginate();
 
-  const doctors = await features.query;
+    const doctors = await features.query;
 
-  res.status(200).json({
-    status: 'success',
-    results: doctors.length,
-    data: {
-      doctors,
-    },
-  });
+    res.status(200).json({
+        status: 'success',
+        results: doctors.length,
+        data: {
+            doctors,
+        },
+    });
 });
 
 
