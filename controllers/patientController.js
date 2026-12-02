@@ -118,20 +118,23 @@ exports.deletMe = catchAsync(async (req, res, next) => {
 })
 
 
-
 exports.getAllPatients = catchAsync(async (req, res, next) => {
+  let query = Patient.find();
 
-    const patient = await Patient.find();
+  if (req.user && req.user.role === 'admin') {
+    query = query.setOptions({ includeActive: true }).select('+isActive');
+  }
 
-    res.status(200).json({
-        status: 'success',
-        length: patient.length,
-        data: {
-            patient
-        }
-    })
+  const patient = await query;
 
-})
+  res.status(200).json({
+    status: 'success',
+    length: patient.length,
+    data: {
+      patient,
+    },
+  });
+});
 
 
 exports.getPatientById = catchAsync(async (req, res, next) => {
