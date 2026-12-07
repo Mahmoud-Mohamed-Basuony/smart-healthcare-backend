@@ -29,11 +29,12 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [function () {
         return this.isNew || this.isModified('password');
-      }, "must be confermed passwored"],
+      }, "must be confirmed passwored"],
       validate: {
         validator: function (value) {
           return value === this.password
-        }
+        },
+    message: 'Passwords are not the same!'
       }
     },
     isActive: {
@@ -43,7 +44,7 @@ const doctorSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      // required: [true, 'Phone number is required'],
+      required: [true, 'Phone number is required'],
       trim: true,
       validate: {
         validator: function (val) {
@@ -58,43 +59,43 @@ const doctorSchema = new mongoose.Schema(
     },
     speciality: {
       type: String,
-      // required: [true, 'Medical speciality is required'],
+      required: [true, 'Medical speciality is required'],
       trim: true,
     },
     degree: {
       type: String,
-      // required: [true, 'Academic degree is required'],
+      required: [true, 'Academic degree is required'],
       trim: true,
     },
     experience: {
       type: Number,
-      // required: [true, 'Years of experience is required'],
+      required: [true, 'Years of experience is required'],
       min: [0, 'Experience cannot be negative'],
     },
     about: {
       type: String,
-      // required: [true, 'About section is required'],
+      required: [true, 'About section is required'],
       trim: true,
     },
     fees: {
       type: Number,
-      // required: [true, 'Consultation fees are required'],
+      required: [true, 'Consultation fees are required'],
       min: [0, 'Fees cannot be negative'],
     },
     clinicAddress: {
       governorate: {
         type: String,
-        // required: [true, 'Governorate is required'],
+        required: [true, 'Governorate is required'],
         trim: true,
       },
       area: {
         type: String,
-        // required: [true, 'Area / District is required'],
+        required: [true, 'Area / District is required'],
         trim: true,
       },
       streetDetails: {
         type: String,
-        // required: [true, 'Detailed clinic address is required'],
+        required: [true, 'Detailed clinic address is required'],
         trim: true,
         minlength: [5, 'Address details must be at least 5 characters long'],
       },
@@ -109,7 +110,7 @@ const doctorSchema = new mongoose.Schema(
     },
     available: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     workingSchedule: {
       workingDays: {
@@ -181,10 +182,10 @@ doctorSchema.methods.changedPasswordAfter = function (JWTTimestamp) {
   return false;
 };
 
-doctorSchema.pre(/^find/, function() {
-    if(this.getOptions().includeActive) return
-    this.find({ isActive: { $ne: false } })
-})
+// doctorSchema.pre(/^find/, function() {
+//     if(this.getOptions().includeActive) return
+//     this.find({ isActive: { $ne: false } })
+// })
 
 doctorSchema.pre('save', function () {
   if (!this.isModified('password') || this.isNew) return;

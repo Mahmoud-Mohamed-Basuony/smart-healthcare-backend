@@ -4,9 +4,9 @@ const authController = require("../controllers/authController")
 const Doctor = require("../models/doctorModel")
 const router = express.Router()
 
-router.post("/signup", doctorController.signup)
+router.post("/signup", authController.signup(Doctor))
 router.post("/login", authController.login(Doctor))
-router.patch("/updatePassword", authController.protect, authController.updatePassword)
+router.patch("/updatePassword", authController.protect, authController.authorization1('doctor'), authController.updatePassword)
 
 
 router
@@ -20,6 +20,11 @@ router
 router
     .route("/")
     .get(doctorController.getAllDoctor)
+    .post(
+    authController.protect,
+    authController.authorization1('admin'),
+    doctorController.createDoctor
+  );
 
 router.get(
     '/admin/all',

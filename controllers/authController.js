@@ -1,9 +1,10 @@
 const Patient = require("../models/patientModel");
 const Doctor = require("../models/doctorModel")
 const catchAsync = require("../utils/catchAsync");
-const jwt = require("jsonwebtoken")
 const AppError = require("../utils/appError")
+const filterObject = require("../utils/filterObject")
 const { promisify } = require("util")
+const jwt = require("jsonwebtoken")
 
 const signToken = (id, role) => {
     return jwt.sign({ id, role }, process.env.JWT_SECRET, {
@@ -37,17 +38,28 @@ const createSendToken = (user, statusCode, res) => {
 };
 
 
-exports.signup = catchAsync(async (req, res, next) => {
+exports.signup = (Model) => catchAsync(async (req, res, next) => {
 
-    const patient = await Patient.create({
-        password: req.body.password,
-        passwordConfirm: req.body.passwordConfirm,
-        email: req.body.email,
-        name: req.body.name
-});
+    let filter
+    if (Model === Patient) {
+        filter = filterObject(req.body, "name", "phone", "password", "passwordConfirm", "dob", "gender", "email", "bloodType")
+    } else {
+        filter = filterObject(req.body, "name", "phone", "password", "passwordConfirm", "email", "speciality", "degree", "experience", "about", "fees", "clinicAddress")
+    }
+
+    const doc = await Model.create(filter);
+
+    if (Model === Doctor) {
+        doc.password = undefined;
+        return res.status(201).json({
+            status: 'success',
+            message: 'Registration submitted. Pending admin approval.',
+            data: { user: doc },
+        });
+    }
 
 
-    createSendToken(patient, 201, res)
+    createSendToken(doc, 201, res)
 
 })
 
@@ -59,10 +71,23 @@ exports.login = (Model) => {
             return next(new AppError('Please provide email and password!', 400));
         }
 
-        const user = await Model.findOne({ email }).select('+password')
+        const user = await Model.findOne({ email }).select('+password +isActive')
 
         if (!user || !(await user.correctPassword(password, user.password))) {
             return next(new AppError('Incorrect email or password', 401));
+        }
+
+        if (user.isActive === false) {
+            return next(new AppError('Account suspended by Admin (isActive: false)', 403));
+        }
+
+        if (Model === Doctor && user.approvalStatus !== 'approved') {
+            return next(
+                new AppError(
+                    `Access denied: Account status is ${user.approvalStatus}. Admin approval required.`,
+                    403
+                )
+            );
         }
 
         createSendToken(user, 200, res)
@@ -71,6 +96,13 @@ exports.login = (Model) => {
 
 
 exports.updatePassword = catchAsync(async (req, res, next) => {
+
+    if (!req.body.passwordCurrent || !req.body.password || !req.body.passwordConfirm) {
+        return next(
+            new AppError('Please provide current password, new password, and confirmation.', 400)
+        );
+    }
+
     let user
 
     if (req.user.role === "patient" || req.user.role === "admin") {
@@ -79,7 +111,7 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
         user = await Doctor.findById(req.user.id).select('+password');
     }
 
-    if (!(await user.correctPassword(req.body.passwordCurrent, user.password))) {
+    if (!user || !(await user.correctPassword(req.body.passwordCurrent, user.password))) {
         return next(new AppError('Your current password is wrong.', 401));
     }
 
@@ -108,15 +140,23 @@ exports.protect = catchAsync(async (req, res, next) => {
     console.log(decode)
 
     if (decode.role === "patient" || decode.role === "admin") {
-        user = await Patient.findById(decode.id)
+        user = await Patient.findById(decode.id).select("+isActive")
     }
     else {
-        user = await Doctor.findById(decode.id)
+        user = await Doctor.findById(decode.id).select("+isActive")
     }
 
 
     if (!user) {
         return next(new AppError('The user belonging to this token does no longer exist.', 401))
+    }
+
+
+    if (user.isActive === false) {
+        return next(new AppError('This account has been suspended.', 403));
+    }
+    if (decode.role === 'doctor' && user.approvalStatus !== 'approved') {
+        return next(new AppError('Doctor account is not approved.', 403));
     }
 
     if (user.changedPasswordAfter(decode.iat)) {

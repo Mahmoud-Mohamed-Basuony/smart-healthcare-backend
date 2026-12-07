@@ -5,15 +5,15 @@ const Patient = require("../models/patientModel")
 
 const router = express.Router()
 
-router.post("/signup", authController.signup)
+router.post("/signup", authController.signup(Patient))
 router.post('/login', authController.login(Patient));
-router.patch("/updatePassword", authController.protect, authController.updatePassword)
+router.patch("/updatePassword", authController.protect, authController.authorization1("patient", 'admin'), authController.updatePassword)
 
 
 
 router
   .route("/me")
-  .get(authController.protect, authController.authorization1("patient"), patientController.getMe)
+  .get(authController.protect, authController.authorization1("patient", 'admin'), patientController.getMe)
   .patch(authController.protect, authController.authorization1("patient"), patientController.updateMe)
   .delete(authController.protect, authController.authorization1("patient"), patientController.deletMe);
 
